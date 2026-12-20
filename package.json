@@ -3,5 +3,9 @@
   "version": "0.1.0",
   "description": "Zero-dependency Node.js CLI that generates and updates progress bar tables in your README from a single JSON file.",
   "type": "module",
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
 }
