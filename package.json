@@ -4,6 +4,10 @@
   "description": "Zero-dependency Node.js CLI that generates and updates progress bar tables in your README from a single JSON file.",
   "type": "module",
   "license": "MIT",
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test \"dist/test/*.test.js\""
+  },
   "devDependencies": {
     "@types/node": "^24.19.5",
     "typescript": "^7.1.2"
