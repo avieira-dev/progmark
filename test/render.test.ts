@@ -1,0 +1,50 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { renderBar } from "../src/render.js";
+
+test("renders an empty bar at 0%", () => {
+  assert.equal(renderBar(0), "░".repeat(20));
+});
+
+test("renders a full bar at 100%", () => {
+  assert.equal(renderBar(100), "█".repeat(20));
+});
+
+test("renders half of the bar at 50%", () => {
+  assert.equal(renderBar(50), "█".repeat(10) + "░".repeat(10));
+});
+
+test("rounds to the nearest block", () => {
+  assert.equal(renderBar(33), "█".repeat(7) + "░".repeat(13));
+});
+
+test("accepts a custom width", () => {
+  assert.equal(renderBar(50, 40), "█".repeat(20) + "░".repeat(20));
+});
+
+test("accepts the width limits", () => {
+  assert.equal(renderBar(100, 20), "█".repeat(20));
+  assert.equal(renderBar(100, 100), "█".repeat(100));
+});
+
+test("rejects percent outside 0-100", () => {
+  assert.throws(() => renderBar(101), { message: "Percent must be between 0 and 100" });
+  assert.throws(() => renderBar(-1), { message: "Percent must be between 0 and 100" });
+});
+
+test("rejects NaN percent", () => {
+  assert.throws(() => renderBar(NaN), { message: "Percent must be a number" });
+});
+
+test("rejects width outside 20-100", () => {
+  assert.throws(() => renderBar(50, 19), { message: "Width must be between 20 and 100" });
+  assert.throws(() => renderBar(50, 101), { message: "Width must be between 20 and 100" });
+});
+
+test("rejects NaN width", () => {
+  assert.throws(() => renderBar(50, NaN), { message: "Width must be a number" });
+});
+
+test("rejects non-integer width", () => {
+  assert.throws(() => renderBar(50, 25.5), { message: "Width must be an integer" });
+});
