@@ -1,0 +1,7 @@
+{
+  "name": "progmark",
+  "version": "0.1.0",
+  "description": "Zero-dependency Node.js CLI that generates and updates progress bar tables in your README from a single JSON file.",
+  "type": "module",
+  "license": "MIT"
+}
