@@ -93,8 +93,9 @@ npm test
 ```text
 progmark/
 ├── .gitignore
-├── package-lock.json
+├── LICENSE
 ├── package.json
+├── package-lock.json
 ├── README.md
 └── tsconfig.json
 ```
