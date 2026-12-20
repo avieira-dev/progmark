@@ -40,7 +40,7 @@
 - **Aligned Tables** — Computes column widths so the Markdown table stays clean in raw form
 - **Safe README Updates** — Rewrites only the section between markers and leaves the rest untouched
 - **Zero Runtime Dependencies** — Built on Node.js built-in modules only
-- **Input Validation** — Rejects percentages outside the 0–100 range
+- **Input Validation** — Rejects invalid percentages and bar widths
 
 ---
 
@@ -92,6 +92,10 @@ npm test
 
 ```text
 progmark/
+├── src/
+│   └── render.ts
+├── test/
+│   └── render.test.ts
 ├── .gitignore
 ├── LICENSE
 ├── package.json
@@ -108,7 +112,7 @@ progmark/
 | Feature                                        | Status                      |
 |------------------------------------------------|-----------------------------|
 | Project setup (TypeScript, native test runner) | ████████████████████ `100%` |
-| Progress bar renderer                          | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
+| Progress bar renderer                          | ████████████████████ `100%` |
 | Table renderer with aligned columns            | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
 | JSON data store                                | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
 | README section injection with markers          | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
