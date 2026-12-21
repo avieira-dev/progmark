@@ -93,9 +93,11 @@ npm test
 ```text
 progmark/
 ├── src/
-│   └── render.ts
+|   ├── render.ts
+│   └── store.ts
 ├── test/
-│   └── render.test.ts
+|   ├── render.test.ts
+│   └── store.test.ts
 ├── .gitignore
 ├── LICENSE
 ├── package.json
@@ -114,7 +116,7 @@ progmark/
 | Project setup (TypeScript, native test runner) | ████████████████████ `100%` |
 | Progress bar renderer                          | ████████████████████ `100%` |
 | Table renderer with aligned columns            | ████████████████████ `100%` |
-| JSON data store                                | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
+| JSON data store                                | ████████████████████ `100%` |
 | README section injection with markers          | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
 | CLI command (`progmark set`)                   | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
 <!-- PROGRESS:END -->
