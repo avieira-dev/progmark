@@ -1,4 +1,5 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
+import { readTextFile } from "./files.js";
 import type { ProgressEntry } from "./render.js";
 import { verifyPercent } from "./validation.js";
 
@@ -62,7 +63,7 @@ export function serializeProgress(data: ProgressData): string {
  * Any other read failure (for example, missing permission) is rethrown unchanged.
  */
 export async function loadProgress(path: string): Promise<ProgressData> {
-    const text = await readTextFile(path);
+    const text = await readTextFile(path, "Progress file");
 
     return parseProgress(text);
 }
@@ -108,24 +109,6 @@ export function setPercent(data: ProgressData, name: string, percent: number): P
 }
 
 /**
- * Reads a text file, replacing the native "not found" error with a clearer one.
- *
- * @throws {Error} If the file does not exist. The original error is kept as `cause`.
- * Any other failure is rethrown unchanged.
- */
-async function readTextFile(path: string): Promise<string> {
-    try {
-        return await readFile(path, "utf8");
-    } catch (error) {
-        if (isFileNotFound(error)) {
-            throw new Error(`Progress file not found: ${path}`, { cause: error });
-        }
-
-        throw error;
-    }
-}
-
-/**
  * Parses JSON text, replacing the native error with a clearer one.
  *
  * @throws {Error} If the text is not valid JSON. The original error is kept as `cause`.
@@ -136,11 +119,6 @@ function parseJson(text: string): unknown {
     } catch (error) {
         throw new Error("Progress file is not valid JSON", { cause: error });
     }
-}
-
-/** Checks that an error reports a file that does not exist (Node code `ENOENT`). */
-function isFileNotFound(error: unknown): boolean {
-    return error instanceof Error && "code" in error && error.code === "ENOENT";
 }
 
 /** Checks that a value is a plain object: not `null` and not an array. */
