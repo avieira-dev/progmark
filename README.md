@@ -93,8 +93,9 @@ npm test
 ```text
 progmark/
 ├── src/
-|   ├── render.ts
-│   └── store.ts
+│   ├── render.ts
+│   ├── store.ts
+│   └── validation.ts
 ├── test/
 |   ├── render.test.ts
 │   └── store.test.ts
