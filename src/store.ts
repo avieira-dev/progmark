@@ -1,5 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import type { ProgressEntry } from "./render.js";
+import { verifyPercent } from "./validation.js";
 
 /** The contents of a progress file. */
 export interface ProgressData {
@@ -11,7 +12,7 @@ export interface ProgressData {
  * Parses the text of a progress file and validates its shape.
  *
  * Only the format is checked here (types of each field). Whether a
- * percentage is within range is validated later, when it is rendered.
+ * percentage is within range is validated later, when it is rendered or changed.
  *
  * @param text - The raw contents of the file.
  * @returns The title and the entries, in file order.
@@ -74,6 +75,36 @@ export async function loadProgress(path: string): Promise<ProgressData> {
  */
 export async function saveProgress(path: string, data: ProgressData): Promise<void> {
     await writeFile(path, serializeProgress(data), "utf8");
+}
+
+/**
+ * Returns a copy of the data with the percent of one entry changed.
+ *
+ * The original data is not modified. The name must match an existing entry
+ * exactly (case-sensitive), so a typo is reported instead of creating a new entry.
+ *
+ * @param data - The current progress data.
+ * @param name - Name of the entry to update.
+ * @param percent - New completion percentage, an integer from 0 to 100.
+ * @returns New data with the entry updated and everything else unchanged.
+ * @throws {Error} If `percent` is not a number, is not an integer, or is out of range,
+ * or if no entry has the given name. The percent is validated first.
+ */
+export function setPercent(data: ProgressData, name: string, percent: number): ProgressData {
+    const [validPercent, percentError] = verifyPercent(percent);
+
+    if (!validPercent) {
+        throw new Error(percentError);
+    }
+
+    if (!data.entries.some((entry) => entry.name === name)) {
+        throw new Error(`Entry not found: "${name}"`);
+    }
+
+    return {
+        ...data,
+        entries: data.entries.map((entry) => (entry.name === name ? { ...entry, percent } : entry)),
+    };
 }
 
 /**
