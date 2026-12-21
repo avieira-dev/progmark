@@ -1,3 +1,4 @@
+import { readFile, writeFile } from "node:fs/promises";
 import type { ProgressEntry } from "./render.js";
 
 /** The contents of a progress file. */
@@ -52,6 +53,48 @@ export function serializeProgress(data: ProgressData): string {
 }
 
 /**
+ * Reads and parses a progress file from disk.
+ *
+ * @param path - Location of the file.
+ * @returns The title and the entries, in file order.
+ * @throws {Error} If the file does not exist, or if its contents are not a valid progress file.
+ * Any other read failure (for example, missing permission) is rethrown unchanged.
+ */
+export async function loadProgress(path: string): Promise<ProgressData> {
+    const text = await readTextFile(path);
+
+    return parseProgress(text);
+}
+
+/**
+ * Writes progress data to a file, replacing its previous contents.
+ *
+ * @param path - Location of the file.
+ * @param data - The title and the entries to write.
+ */
+export async function saveProgress(path: string, data: ProgressData): Promise<void> {
+    await writeFile(path, serializeProgress(data), "utf8");
+}
+
+/**
+ * Reads a text file, replacing the native "not found" error with a clearer one.
+ *
+ * @throws {Error} If the file does not exist. The original error is kept as `cause`.
+ * Any other failure is rethrown unchanged.
+ */
+async function readTextFile(path: string): Promise<string> {
+    try {
+        return await readFile(path, "utf8");
+    } catch (error) {
+        if (isFileNotFound(error)) {
+            throw new Error(`Progress file not found: ${path}`, { cause: error });
+        }
+
+        throw error;
+    }
+}
+
+/**
  * Parses JSON text, replacing the native error with a clearer one.
  *
  * @throws {Error} If the text is not valid JSON. The original error is kept as `cause`.
@@ -62,6 +105,11 @@ function parseJson(text: string): unknown {
     } catch (error) {
         throw new Error("Progress file is not valid JSON", { cause: error });
     }
+}
+
+/** Checks that an error reports a file that does not exist (Node code `ENOENT`). */
+function isFileNotFound(error: unknown): boolean {
+    return error instanceof Error && "code" in error && error.code === "ENOENT";
 }
 
 /** Checks that a value is a plain object: not `null` and not an array. */
