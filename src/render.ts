@@ -1,6 +1,12 @@
 /** Length of the longest label, `100%`. Relies on percent being an integer. */
 const LABEL_WIDTH = 6;
 
+/** A row of the progress table. */
+export interface ProgressEntry {
+    name: string;
+    percent: number;
+}
+
 /**
  * Renders a fixed-width text progress bar.
  *
@@ -39,6 +45,31 @@ export function renderStatus(percent: number, width = 20): string {
     const paddedLabel = label.padEnd(LABEL_WIDTH);
 
     return progressBar + " " + paddedLabel;
+}
+
+/**
+ * Renders a Markdown progress table with aligned columns.
+ *
+ * The name column is as wide as the longest name (or the title, if longer),
+ * and the status column has a fixed width, so every line has the same length.
+ *
+ * @param entries - Rows of the table, in display order.
+ * @param title - Header of the name column. Defaults to "Feature".
+ * @param width - Progress bar length in characters, an integer from 20 to 100. Defaults to 20.
+ * @returns The table as a single string, with lines separated by `\n`.
+ * @throws {Error} Same conditions as {@link renderStatus}, for any invalid entry.
+ */
+export function renderTable(entries: ProgressEntry[], title = "Feature", width = 20): string {
+    const nameWidth = Math.max(title.length, ...entries.map((entry) => entry.name.length));
+    const statusWidth = width + 1 + LABEL_WIDTH;
+
+    const header = `| ${title.padEnd(nameWidth)} | ${"Status".padEnd(statusWidth)} |`;
+    const separator = `|${"-".repeat(nameWidth + 2)}|${"-".repeat(statusWidth + 2)}|`;
+    const rows = entries.map(
+        (entry) => `| ${entry.name.padEnd(nameWidth)} | ${renderStatus(entry.percent, width)} |`,
+    );
+
+    return [header, separator, ...rows].join("\n");
 }
 
 /**
