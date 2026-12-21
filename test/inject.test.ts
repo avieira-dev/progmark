@@ -1,8 +1,19 @@
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
-import { replaceSection } from "../src/inject.js";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { injectSection, replaceSection } from "../src/inject.js";
 
 const NAME_ERROR = "Section name must contain only letters, numbers, hyphens and underscores";
+
+async function createTempDirectory(t: TestContext): Promise<string> {
+  const directory = await mkdtemp(join(tmpdir(), "progmark-"));
+
+  t.after(() => rm(directory, { recursive: true, force: true }));
+
+  return directory;
+}
 
 test("replaces the content between the markers", () => {
   const readme = [
@@ -128,4 +139,40 @@ test("rejects an invalid section name", () => {
   assert.throws(() => replaceSection(readme, "", "x"), { message: NAME_ERROR });
   assert.throws(() => replaceSection(readme, "road map", "x"), { message: NAME_ERROR });
   assert.throws(() => replaceSection(readme, "a -->", "x"), { message: NAME_ERROR });
+});
+
+test("updates a section of a file on disk", async (t) => {
+  const path = join(await createTempDirectory(t), "README.md");
+
+  await writeFile(
+    path,
+    "# Title\n\n<!-- PROGRESS:START roadmap -->\nold\n<!-- PROGRESS:END roadmap -->\n\nFooter\n",
+  );
+
+  await injectSection(path, "roadmap", "new table");
+
+  assert.equal(
+    await readFile(path, "utf8"),
+    "# Title\n\n<!-- PROGRESS:START roadmap -->\nnew table\n<!-- PROGRESS:END roadmap -->\n\nFooter\n",
+  );
+});
+
+test("keeps the file untouched when the section cannot be replaced", async (t) => {
+  const path = join(await createTempDirectory(t), "README.md");
+
+  await writeFile(path, "no markers here\n");
+
+  await assert.rejects(injectSection(path, "roadmap", "x"), {
+    message: 'Start marker not found for section "roadmap"',
+  });
+
+  assert.equal(await readFile(path, "utf8"), "no markers here\n");
+});
+
+test("reports a missing markdown file with its path", async (t) => {
+  const path = join(await createTempDirectory(t), "missing.md");
+
+  await assert.rejects(injectSection(path, "roadmap", "x"), {
+    message: `Markdown file not found: ${path}`,
+  });
 });
