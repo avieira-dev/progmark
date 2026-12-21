@@ -3,7 +3,14 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadProgress, parseProgress, saveProgress, serializeProgress } from "../src/store.js";
+import {
+  loadProgress,
+  parseProgress,
+  saveProgress,
+  serializeProgress,
+  setPercent,
+  type ProgressData,
+} from "../src/store.js";
 
 const VALID = `{
   "title": "Structure",
@@ -110,4 +117,50 @@ test("loading rejects a file with the wrong format", async (t) => {
   await writeFile(path, "[]");
 
   await assert.rejects(loadProgress(path), { message: "Progress file must contain an object" });
+});
+
+function sampleData(): ProgressData {
+  return {
+    title: "Structure",
+    entries: [
+      { name: "Deque", percent: 100 },
+      { name: "Heaps", percent: 0 },
+    ],
+  };
+}
+
+test("sets the percent of an existing entry", () => {
+  assert.deepEqual(setPercent(sampleData(), "Heaps", 40), {
+    title: "Structure",
+    entries: [
+      { name: "Deque", percent: 100 },
+      { name: "Heaps", percent: 40 },
+    ],
+  });
+});
+
+test("does not modify the original data", () => {
+  const data = sampleData();
+
+  setPercent(data, "Heaps", 40);
+
+  assert.deepEqual(data, sampleData());
+});
+
+test("rejects a name that does not exist", () => {
+  assert.throws(() => setPercent(sampleData(), "Hash Tables", 50), { message: 'Entry not found: "Hash Tables"' });
+});
+
+test("matches names exactly", () => {
+  assert.throws(() => setPercent(sampleData(), "heaps", 50), { message: 'Entry not found: "heaps"' });
+});
+
+test("rejects an invalid percent", () => {
+  assert.throws(() => setPercent(sampleData(), "Heaps", 101), { message: "Percent must be between 0 and 100" });
+  assert.throws(() => setPercent(sampleData(), "Heaps", 33.5), { message: "Percent must be an integer" });
+  assert.throws(() => setPercent(sampleData(), "Heaps", NaN), { message: "Percent must be a number" });
+});
+
+test("validates the percent before looking for the name", () => {
+  assert.throws(() => setPercent(sampleData(), "Missing", 101), { message: "Percent must be between 0 and 100" });
 });
