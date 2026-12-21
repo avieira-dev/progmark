@@ -38,7 +38,7 @@
 - **Single Source of Truth** — Progress data lives in one JSON file, never in the README itself
 - **Progress Bar Rendering** — Generates `█░` bars of a fixed width from a percentage
 - **Aligned Tables** — Computes column widths so the Markdown table stays clean in raw form
-- **Safe README Updates** — Rewrites only the section between markers and leaves the rest untouched
+- **Safe README Updates** — Rewrites only the named section between markers and leaves the rest untouched
 - **Zero Runtime Dependencies** — Built on Node.js built-in modules only
 - **Input Validation** — Rejects invalid percentages and bar widths
 
@@ -52,8 +52,8 @@
 Mark the section of your README that `progmark` should manage:
 
 ```markdown
-<!-- PROGRESS:START -->
-<!-- PROGRESS:END -->
+<!-- PROGRESS:START my-table -->
+<!-- PROGRESS:END my-table -->
 ```
 
 Then update any entry with a single command:
@@ -111,7 +111,7 @@ progmark/
 
 ## Roadmap
 
-<!-- PROGRESS:START -->
+<!-- PROGRESS:START roadmap -->
 | Feature                                        | Status                      |
 |------------------------------------------------|-----------------------------|
 | Project setup (TypeScript, native test runner) | ████████████████████ `100%` |
@@ -120,7 +120,7 @@ progmark/
 | JSON data store                                | ████████████████████ `100%` |
 | README section injection with markers          | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
 | CLI command (`progmark set`)                   | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
-<!-- PROGRESS:END -->
+<!-- PROGRESS:END roadmap -->
 
 ---
 
