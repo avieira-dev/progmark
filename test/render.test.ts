@@ -121,3 +121,9 @@ test("table rejects invalid percent", () => {
     { message: "Percent must be between 0 and 100" },
   );
 });
+
+test("table rejects invalid width even without entries", () => {
+  assert.throws(() => renderTable([], "Feature", 5), { message: "Width must be between 20 and 100" });
+  assert.throws(() => renderTable([], "Feature", 25.5), { message: "Width must be an integer" });
+  assert.throws(() => renderTable([], "Feature", NaN), { message: "Width must be a number" });
+});
