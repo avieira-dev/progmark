@@ -1,3 +1,6 @@
+/** Length of the longest label, `100%`. Relies on percent being an integer. */
+const LABEL_WIDTH = 6;
+
 /**
  * Renders a fixed-width text progress bar.
  *
@@ -17,6 +20,25 @@ export function renderBar(percent: number, width = 20): string {
     const unfilledBlocks = width - filledBlocks;
 
     return "█".repeat(filledBlocks) + "░".repeat(unfilledBlocks);
+}
+
+/**
+ * Renders the status cell of a progress table: a progress bar followed by its percentage label.
+ *
+ * The label is wrapped in backticks and padded with spaces to a fixed width,
+ * so every cell has the same length regardless of the percentage.
+ *
+ * @param percent - Completion percentage, an integer from 0 to 100.
+ * @param width - Total bar length in characters, an integer from 20 to 100. Defaults to 20.
+ * @returns The bar, one space and the padded label.
+ * @throws {Error} Same conditions as {@link renderBar}.
+ */
+export function renderStatus(percent: number, width = 20): string {
+    const progressBar = renderBar(percent, width);
+    const label = `\`${percent}%\``;
+    const paddedLabel = label.padEnd(LABEL_WIDTH);
+
+    return progressBar + " " + paddedLabel;
 }
 
 /**

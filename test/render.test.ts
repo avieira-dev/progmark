@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { renderBar } from "../src/render.js";
+import { renderBar, renderStatus } from "../src/render.js";
 
 test("renders an empty bar at 0%", () => {
   assert.equal(renderBar(0), "░".repeat(20));
@@ -51,4 +51,21 @@ test("rejects NaN width", () => {
 
 test("rejects non-integer width", () => {
   assert.throws(() => renderBar(50, 25.5), { message: "Width must be an integer" });
+});
+
+test("renders the status cell at 100%", () => {
+  assert.equal(renderStatus(100), "█".repeat(20) + " `100%`");
+});
+
+test("pads the percentage label to a fixed width", () => {
+  assert.equal(renderStatus(0), "░".repeat(20) + " `0%`  ");
+  assert.equal(renderStatus(50), "█".repeat(10) + "░".repeat(10) + " `50%` ");
+});
+
+test("renders the status cell with a custom width", () => {
+  assert.equal(renderStatus(50, 40), "█".repeat(20) + "░".repeat(20) + " `50%` ");
+});
+
+test("status cell rejects invalid percent", () => {
+  assert.throws(() => renderStatus(101), { message: "Percent must be between 0 and 100" });
 });
