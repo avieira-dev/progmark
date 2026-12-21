@@ -36,6 +36,10 @@ test("rejects NaN percent", () => {
   assert.throws(() => renderBar(NaN), { message: "Percent must be a number" });
 });
 
+test("rejects non-integer percent", () => {
+  assert.throws(() => renderBar(33.5), { message: "Percent must be an integer" });
+});
+
 test("rejects width outside 20-100", () => {
   assert.throws(() => renderBar(50, 19), { message: "Width must be between 20 and 100" });
   assert.throws(() => renderBar(50, 101), { message: "Width must be between 20 and 100" });
