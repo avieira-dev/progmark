@@ -1,3 +1,6 @@
+import { writeFile } from "node:fs/promises";
+import { readTextFile } from "./files.js";
+
 /** Section names are limited to characters that cannot break a marker comment. */
 const NAME_PATTERN = /^[\w-]+$/;
 
@@ -46,4 +49,24 @@ export function replaceSection(markdown: string, name: string, content: string):
     }
 
     return markdown.slice(0, contentStart) + "\n" + content + "\n" + markdown.slice(endIndex);
+}
+
+/**
+ * Replaces the content of a named section of a Markdown file on disk.
+ *
+ * The file is read and the new text is computed before anything is written,
+ * so when the section cannot be replaced the file is left untouched.
+ *
+ * @param path - Location of the Markdown file.
+ * @param name - Name of the section: letters, numbers, hyphens and underscores.
+ * @param content - New content of the section, which may span several lines.
+ * @throws {Error} If the file does not exist, or for any of the reasons
+ * listed in {@link replaceSection}. Any other read or write failure
+ * (for example, missing permission) is rethrown unchanged.
+ */
+export async function injectSection(path: string, name: string, content: string): Promise<void> {
+    const markdown = await readTextFile(path, "Markdown file");
+    const updated = replaceSection(markdown, name, content);
+
+    await writeFile(path, updated, "utf8");
 }
