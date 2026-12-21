@@ -113,7 +113,7 @@ progmark/
 |------------------------------------------------|-----------------------------|
 | Project setup (TypeScript, native test runner) | ████████████████████ `100%` |
 | Progress bar renderer                          | ████████████████████ `100%` |
-| Table renderer with aligned columns            | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
+| Table renderer with aligned columns            | ████████████████████ `100%` |
 | JSON data store                                | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
 | README section injection with markers          | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
 | CLI command (`progmark set`)                   | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
