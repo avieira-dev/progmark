@@ -7,6 +7,8 @@
         <img src="https://img.shields.io/badge/language-TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white"/>
         <img src="https://img.shields.io/badge/runtime-Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white"/>
         <img src="https://img.shields.io/badge/license-MIT-6e7781?style=flat-square"/>
+        </br>
+        <a href="https://github.com/avieira-dev/progmark/actions/workflows/ci.yml"><img src="https://github.com/avieira-dev/progmark/actions/workflows/ci.yml/badge.svg?branch=main"/></a>
     </p>
 </div>
 
