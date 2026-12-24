@@ -1,0 +1,91 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { parseCommand } from "../src/args.js";
+
+const USAGE =
+  "Usage: progmark set <name> <percent> [--file <path>] [--readme <path>] [--section <name>] [--width <number>]";
+
+test("parses the set command with its defaults", () => {
+  assert.deepEqual(parseCommand(["set", "Deque", "100"]), {
+    name: "Deque",
+    percent: 100,
+    file: "progress.json",
+    readme: "README.md",
+    section: "roadmap",
+    width: 20,
+  });
+});
+
+test("keeps a name with spaces as a single argument", () => {
+  const command = parseCommand(["set", "Binary Search Trees", "35"]);
+
+  assert.equal(command.name, "Binary Search Trees");
+  assert.equal(command.percent, 35);
+});
+
+test("parses long options", () => {
+  const args = ["set", "Deque", "50", "--file", "data.json", "--readme", "DOCS.md", "--section", "status", "--width", "40"];
+
+  assert.deepEqual(parseCommand(args), {
+    name: "Deque",
+    percent: 50,
+    file: "data.json",
+    readme: "DOCS.md",
+    section: "status",
+    width: 40,
+  });
+});
+
+test("parses short options", () => {
+  const args = ["set", "Deque", "50", "-f", "data.json", "-r", "DOCS.md", "-s", "status", "-w", "40"];
+
+  assert.deepEqual(parseCommand(args), {
+    name: "Deque",
+    percent: 50,
+    file: "data.json",
+    readme: "DOCS.md",
+    section: "status",
+    width: 40,
+  });
+});
+
+test("accepts options before the positional arguments", () => {
+  assert.equal(parseCommand(["--width", "40", "set", "Deque", "50"]).width, 40);
+});
+
+test("turns non-numeric text into NaN so validation can report it", () => {
+  assert.ok(Number.isNaN(parseCommand(["set", "Deque", "abc"]).percent));
+  assert.ok(Number.isNaN(parseCommand(["set", "Deque", "50", "--width", "wide"]).width));
+});
+
+test("turns empty text into NaN instead of zero", () => {
+  assert.ok(Number.isNaN(parseCommand(["set", "Deque", ""]).percent));
+  assert.ok(Number.isNaN(parseCommand(["set", "Deque", "   "]).percent));
+});
+
+test("keeps decimals so validation can reject them", () => {
+  assert.equal(parseCommand(["set", "Deque", "33.5"]).percent, 33.5);
+});
+
+test("rejects a missing command", () => {
+  assert.throws(() => parseCommand([]), { message: USAGE });
+  assert.throws(() => parseCommand(["--width", "40"]), { message: USAGE });
+});
+
+test("rejects an unknown command", () => {
+  assert.throws(() => parseCommand(["remove", "Deque", "50"]), { message: 'Unknown command: "remove"' });
+});
+
+test("rejects a missing name or percent", () => {
+  assert.throws(() => parseCommand(["set"]), { message: USAGE });
+  assert.throws(() => parseCommand(["set", "Deque"]), { message: USAGE });
+});
+
+test("rejects extra positional arguments", () => {
+  assert.throws(() => parseCommand(["set", "Deque", "50", "extra"]), { message: USAGE });
+});
+
+test("rejects unknown options and options without a value", () => {
+  assert.throws(() => parseCommand(["set", "Deque", "50", "--nope"]), { message: /^Invalid arguments: / });
+  assert.throws(() => parseCommand(["set", "Deque", "50", "--width"]), { message: /^Invalid arguments: / });
+});
