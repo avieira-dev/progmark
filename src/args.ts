@@ -1,9 +1,9 @@
 import { parseArgs } from "node:util";
 
-const DEFAULT_FILE = "progress.json";
-const DEFAULT_README = "README.md";
-const DEFAULT_SECTION = "roadmap";
-const DEFAULT_WIDTH = 20;
+export const DEFAULT_FILE = "progress.json";
+export const DEFAULT_README = "README.md";
+export const DEFAULT_SECTION = "roadmap";
+export const DEFAULT_WIDTH = 20;
 
 const USAGE =
     "Usage: progmark set <name> <percent> [--file <path>] [--readme <path>] [--section <name>] [--width <number>]";
