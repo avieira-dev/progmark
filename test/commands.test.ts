@@ -38,6 +38,7 @@ async function createProject(t: TestContext): Promise<Project> {
 
 function commandFor(project: Project, overrides: Partial<SetCommand> = {}): SetCommand {
   return {
+    command: "set",
     name: "Deque",
     percent: 100,
     file: project.file,

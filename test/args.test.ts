@@ -7,6 +7,7 @@ const USAGE =
 
 test("parses the set command with its defaults", () => {
   assert.deepEqual(parseCommand(["set", "Deque", "100"]), {
+    command: "set",
     name: "Deque",
     percent: 100,
     file: "progress.json",
@@ -27,6 +28,7 @@ test("parses long options", () => {
   const args = ["set", "Deque", "50", "--file", "data.json", "--readme", "DOCS.md", "--section", "status", "--width", "40"];
 
   assert.deepEqual(parseCommand(args), {
+    command: "set",
     name: "Deque",
     percent: 50,
     file: "data.json",
@@ -40,6 +42,7 @@ test("parses short options", () => {
   const args = ["set", "Deque", "50", "-f", "data.json", "-r", "DOCS.md", "-s", "status", "-w", "40"];
 
   assert.deepEqual(parseCommand(args), {
+    command: "set",
     name: "Deque",
     percent: 50,
     file: "data.json",

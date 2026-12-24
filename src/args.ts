@@ -10,6 +10,8 @@ const USAGE =
 
 /** The parsed form of the `progmark set` command. */
 export interface SetCommand {
+    /** Identifies the command, so the code can tell commands apart. */
+    command: "set";
     /** Name of the entry to update. */
     name: string;
     /** New percentage. Not validated here: it may be NaN or a decimal. */
@@ -24,8 +26,11 @@ export interface SetCommand {
     width: number;
 }
 
+/** Any command the program understands. New commands are added to this union. */
+export type Command = SetCommand;
+
 /**
- * Parses the command line arguments of `progmark set`.
+ * Parses the command line arguments of `progmark`.
  *
  * Numbers are only converted, not validated: text that is not a number becomes
  * `NaN`, and the rules (integer, range) are applied later, where the values are used.
@@ -35,7 +40,7 @@ export interface SetCommand {
  * @throws {Error} If an option is unknown or has no value, if the command is missing or unknown,
  * or if the name or the percent is missing or there are extra arguments.
  */
-export function parseCommand(args: string[]): SetCommand {
+export function parseCommand(args: string[]): Command {
     const { values, positionals } = readArguments(args);
 
     if (positionals.length === 0) {
@@ -53,6 +58,7 @@ export function parseCommand(args: string[]): SetCommand {
     const [, name, percent] = positionals;
 
     return {
+        command: "set",
         name,
         percent: toNumber(percent),
         file: values.file ?? DEFAULT_FILE,
