@@ -1,0 +1,95 @@
+import { parseArgs } from "node:util";
+
+const DEFAULT_FILE = "progress.json";
+const DEFAULT_README = "README.md";
+const DEFAULT_SECTION = "roadmap";
+const DEFAULT_WIDTH = 20;
+
+const USAGE =
+    "Usage: progmark set <name> <percent> [--file <path>] [--readme <path>] [--section <name>] [--width <number>]";
+
+/** The parsed form of the `progmark set` command. */
+export interface SetCommand {
+    /** Name of the entry to update. */
+    name: string;
+    /** New percentage. Not validated here: it may be NaN or a decimal. */
+    percent: number;
+    /** Path of the progress file. */
+    file: string;
+    /** Path of the README to update. */
+    readme: string;
+    /** Name of the README section that holds the table. */
+    section: string;
+    /** Progress bar width. Not validated here: it may be NaN or out of range. */
+    width: number;
+}
+
+/**
+ * Parses the command line arguments of `progmark set`.
+ *
+ * Numbers are only converted, not validated: text that is not a number becomes
+ * `NaN`, and the rules (integer, range) are applied later, where the values are used.
+ *
+ * @param args - The arguments after the program name, for example `["set", "Deque", "100"]`.
+ * @returns The command, with defaults applied to the options that were not given.
+ * @throws {Error} If an option is unknown or has no value, if the command is missing or unknown,
+ * or if the name or the percent is missing or there are extra arguments.
+ */
+export function parseCommand(args: string[]): SetCommand {
+    const { values, positionals } = readArguments(args);
+
+    if (positionals.length === 0) {
+        throw new Error(USAGE);
+    }
+
+    if (positionals[0] !== "set") {
+        throw new Error(`Unknown command: "${positionals[0]}"`);
+    }
+
+    if (positionals.length !== 3) {
+        throw new Error(USAGE);
+    }
+
+    const [, name, percent] = positionals;
+
+    return {
+        name,
+        percent: toNumber(percent),
+        file: values.file ?? DEFAULT_FILE,
+        readme: values.readme ?? DEFAULT_README,
+        section: values.section ?? DEFAULT_SECTION,
+        width: values.width === undefined ? DEFAULT_WIDTH : toNumber(values.width),
+    };
+}
+
+/** Reads the arguments with Node's parser, replacing its errors with a clearer prefix. */
+function readArguments(args: string[]) {
+    try {
+        return parseArgs({
+            args,
+            allowPositionals: true,
+            options: {
+                file: { type: "string", short: "f" },
+                readme: { type: "string", short: "r" },
+                section: { type: "string", short: "s" },
+                width: { type: "string", short: "w" },
+            },
+        });
+    } catch (error) {
+        if (error instanceof Error) {
+            throw new Error(`Invalid arguments: ${error.message}`, { cause: error });
+        }
+
+        throw error;
+    }
+}
+
+/**
+ * Converts command line text to a number.
+ *
+ * Empty or blank text becomes `NaN`: `Number("")` is `0`, which would silently
+ * set an entry to 0% when the argument was forgotten.
+ */
+function toNumber(text: string): number {
+    return text.trim() === "" ? NaN : Number(text);
+}

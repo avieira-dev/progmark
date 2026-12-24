@@ -1,19 +1,11 @@
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { injectSection, replaceSection } from "../src/inject.js";
+import { createTempDirectory } from "./helpers.js";
 
 const NAME_ERROR = "Section name must contain only letters, numbers, hyphens and underscores";
-
-async function createTempDirectory(t: TestContext): Promise<string> {
-  const directory = await mkdtemp(join(tmpdir(), "progmark-"));
-
-  t.after(() => rm(directory, { recursive: true, force: true }));
-
-  return directory;
-}
 
 test("replaces the content between the markers", () => {
   const readme = [

@@ -1,0 +1,29 @@
+{
+  "title": "Feature",
+  "entries": [
+    {
+      "name": "Project setup (TypeScript, native test runner)",
+      "percent": 100
+    },
+    {
+      "name": "Progress bar renderer",
+      "percent": 100
+    },
+    {
+      "name": "Table renderer with aligned columns",
+      "percent": 100
+    },
+    {
+      "name": "JSON data store",
+      "percent": 100
+    },
+    {
+      "name": "README section injection with markers",
+      "percent": 100
+    },
+    {
+      "name": "CLI command (`progmark set`)",
+      "percent": 100
+    }
+  ]
+}
