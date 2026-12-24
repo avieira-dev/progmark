@@ -1,9 +1,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseCommand } from "../src/args.js";
+import { parseCommand, type SetCommand } from "../src/args.js";
 
 const USAGE =
   "Usage: progmark set <name> <percent> [--file <path>] [--readme <path>] [--section <name>] [--width <number>]";
+
+function parseSet(args: string[]): SetCommand {
+  const command = parseCommand(args);
+
+  if (command.command !== "set") {
+    throw new Error("Expected a set command");
+  }
+
+  return command;
+}
 
 test("parses the set command with its defaults", () => {
   assert.deepEqual(parseCommand(["set", "Deque", "100"]), {
@@ -18,7 +28,7 @@ test("parses the set command with its defaults", () => {
 });
 
 test("keeps a name with spaces as a single argument", () => {
-  const command = parseCommand(["set", "Binary Search Trees", "35"]);
+  const command = parseSet(["set", "Binary Search Trees", "35"]);
 
   assert.equal(command.name, "Binary Search Trees");
   assert.equal(command.percent, 35);
@@ -53,21 +63,41 @@ test("parses short options", () => {
 });
 
 test("accepts options before the positional arguments", () => {
-  assert.equal(parseCommand(["--width", "40", "set", "Deque", "50"]).width, 40);
+  assert.equal(parseSet(["--width", "40", "set", "Deque", "50"]).width, 40);
 });
 
 test("turns non-numeric text into NaN so validation can report it", () => {
-  assert.ok(Number.isNaN(parseCommand(["set", "Deque", "abc"]).percent));
-  assert.ok(Number.isNaN(parseCommand(["set", "Deque", "50", "--width", "wide"]).width));
+  assert.ok(Number.isNaN(parseSet(["set", "Deque", "abc"]).percent));
+  assert.ok(Number.isNaN(parseSet(["set", "Deque", "50", "--width", "wide"]).width));
 });
 
 test("turns empty text into NaN instead of zero", () => {
-  assert.ok(Number.isNaN(parseCommand(["set", "Deque", ""]).percent));
-  assert.ok(Number.isNaN(parseCommand(["set", "Deque", "   "]).percent));
+  assert.ok(Number.isNaN(parseSet(["set", "Deque", ""]).percent));
+  assert.ok(Number.isNaN(parseSet(["set", "Deque", "   "]).percent));
 });
 
 test("keeps decimals so validation can reject them", () => {
-  assert.equal(parseCommand(["set", "Deque", "33.5"]).percent, 33.5);
+  assert.equal(parseSet(["set", "Deque", "33.5"]).percent, 33.5);
+});
+
+test("parses the help option", () => {
+  assert.deepEqual(parseCommand(["--help"]), { command: "help" });
+  assert.deepEqual(parseCommand(["-h"]), { command: "help" });
+});
+
+test("parses the version option", () => {
+  assert.deepEqual(parseCommand(["--version"]), { command: "version" });
+  assert.deepEqual(parseCommand(["-v"]), { command: "version" });
+});
+
+test("recognizes help and version anywhere in the arguments", () => {
+  assert.deepEqual(parseCommand(["set", "Deque", "50", "--help"]), { command: "help" });
+  assert.deepEqual(parseCommand(["set", "Deque", "50", "--version"]), { command: "version" });
+  assert.deepEqual(parseCommand(["remove", "--help"]), { command: "help" });
+});
+
+test("prefers help over version", () => {
+  assert.deepEqual(parseCommand(["--version", "--help"]), { command: "help" });
 });
 
 test("rejects a missing command", () => {

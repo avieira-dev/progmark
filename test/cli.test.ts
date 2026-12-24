@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { run } from "../src/cli.js";
+import { helpText } from "../src/help.js";
 import { serializeProgress } from "../src/store.js";
+import { readVersion } from "../src/version.js";
 import { createTempDirectory } from "./helpers.js";
 
 const README = "<!-- PROGRESS:START roadmap -->\nold\n<!-- PROGRESS:END roadmap -->\n";
@@ -26,6 +28,14 @@ test("runs the set command and reports what changed", async (t) => {
   assert.equal(message, `Set "Deque" to 100% in ${file} and ${readme}`);
   assert.ok((await readFile(file, "utf8")).includes('"percent": 100'));
   assert.ok((await readFile(readme, "utf8")).includes("█".repeat(20) + " `100%`"));
+});
+
+test("returns the help text", async () => {
+  assert.equal(await run(["--help"]), helpText());
+});
+
+test("returns the version", async () => {
+  assert.equal(await run(["--version"]), await readVersion());
 });
 
 test("reports argument errors", async () => {

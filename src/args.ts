@@ -26,11 +26,24 @@ export interface SetCommand {
     width: number;
 }
 
+/** The parsed form of `progmark --help`. */
+export interface HelpCommand {
+    command: "help";
+}
+
+/** The parsed form of `progmark --version`. */
+export interface VersionCommand {
+    command: "version";
+}
+
 /** Any command the program understands. New commands are added to this union. */
-export type Command = SetCommand;
+export type Command = SetCommand | HelpCommand | VersionCommand;
 
 /**
  * Parses the command line arguments of `progmark`.
+ *
+ * `--help` and `--version` are recognized anywhere in the arguments and take
+ * precedence over everything else (help over version), so asking for help never fails.
  *
  * Numbers are only converted, not validated: text that is not a number becomes
  * `NaN`, and the rules (integer, range) are applied later, where the values are used.
@@ -42,6 +55,14 @@ export type Command = SetCommand;
  */
 export function parseCommand(args: string[]): Command {
     const { values, positionals } = readArguments(args);
+
+    if (values.help) {
+        return { command: "help" };
+    }
+
+    if (values.version) {
+        return { command: "version" };
+    }
 
     if (positionals.length === 0) {
         throw new Error(USAGE);
@@ -79,6 +100,8 @@ function readArguments(args: string[]) {
                 readme: { type: "string", short: "r" },
                 section: { type: "string", short: "s" },
                 width: { type: "string", short: "w" },
+                help: { type: "boolean", short: "h" },
+                version: { type: "boolean", short: "v" },
             },
         });
     } catch (error) {

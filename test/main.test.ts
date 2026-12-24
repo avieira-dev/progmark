@@ -7,6 +7,8 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { serializeProgress } from "../src/store.js";
 import { createTempDirectory } from "./helpers.js";
+import { helpText } from "../src/help.js";
+import { readVersion } from "../src/version.js";
 
 const execFileAsync = promisify(execFile);
 const MAIN = fileURLToPath(new URL("../src/main.js", import.meta.url));
@@ -33,4 +35,18 @@ test("prints errors to stderr and exits with code 1", async () => {
     stdout: "",
     stderr: 'progmark: Unknown command: "remove"\n',
   });
+});
+
+test("prints the version and exits with code 0", async () => {
+  const { stdout, stderr } = await execFileAsync(process.execPath, [MAIN, "--version"]);
+
+  assert.equal(stdout, `${await readVersion()}\n`);
+  assert.equal(stderr, "");
+});
+
+test("prints the help and exits with code 0", async () => {
+  const { stdout, stderr } = await execFileAsync(process.execPath, [MAIN, "--help"]);
+
+  assert.equal(stdout, `${helpText()}\n`);
+  assert.equal(stderr, "");
 });
