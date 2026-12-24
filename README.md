@@ -192,14 +192,19 @@ progmark/
 ## Roadmap
 
 <!-- PROGRESS:START roadmap -->
-| Feature                                        | Status                      |
-|------------------------------------------------|-----------------------------|
-| Project setup (TypeScript, native test runner) | ████████████████████ `100%` |
-| Progress bar renderer                          | ████████████████████ `100%` |
-| Table renderer with aligned columns            | ████████████████████ `100%` |
-| JSON data store                                | ████████████████████ `100%` |
-| README section injection with markers          | ████████████████████ `100%` |
-| CLI command (`progmark set`)                   | ████████████████████ `100%` |
+| Feature                                             | Status                      |
+|-----------------------------------------------------|-----------------------------|
+| Project setup (TypeScript, native test runner)      | ████████████████████ `100%` |
+| Progress bar renderer                               | ████████████████████ `100%` |
+| Table renderer with aligned columns                 | ████████████████████ `100%` |
+| JSON data store                                     | ████████████████████ `100%` |
+| README section injection with markers               | ████████████████████ `100%` |
+| CLI command (`progmark set`)                        | ████████████████████ `100%` |
+| CI with GitHub Actions                              | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
+| Help and version flags                              | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
+| Command to add entries                              | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
+| Hardening (duplicates, atomic writes, line endings) | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
+| Release v1.0.0                                      | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
 <!-- PROGRESS:END roadmap -->
 
 ---

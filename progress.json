@@ -24,6 +24,26 @@
     {
       "name": "CLI command (`progmark set`)",
       "percent": 100
+    },
+    {
+      "name": "CI with GitHub Actions",
+      "percent": 0
+    },
+    {
+      "name": "Help and version flags",
+      "percent": 0
+    },
+    {
+      "name": "Command to add entries",
+      "percent": 0
+    },
+    {
+      "name": "Hardening (duplicates, atomic writes, line endings)",
+      "percent": 0
+    },
+    {
+      "name": "Release v1.0.0",
+      "percent": 0
     }
   ]
 }
