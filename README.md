@@ -122,7 +122,7 @@ progmark/
 | Table renderer with aligned columns            | ████████████████████ `100%` |
 | JSON data store                                | ████████████████████ `100%` |
 | README section injection with markers          | ████████████████████ `100%` |
-| CLI command (`progmark set`)                   | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
+| CLI command (`progmark set`)                   | ████████████████████ `100%` |
 <!-- PROGRESS:END roadmap -->
 
 ---
