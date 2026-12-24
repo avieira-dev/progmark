@@ -161,6 +161,9 @@ npm test
 
 ```text
 progmark/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── src/
 │   ├── args.ts
 │   ├── cli.ts
@@ -202,7 +205,7 @@ progmark/
 | JSON data store                                     | ████████████████████ `100%` |
 | README section injection with markers               | ████████████████████ `100%` |
 | CLI command (`progmark set`)                        | ████████████████████ `100%` |
-| CI with GitHub Actions                              | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
+| CI with GitHub Actions                              | ████████████████████ `100%` |
 | Help and version flags                              | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
 | Command to add entries                              | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
 | Hardening (duplicates, atomic writes, line endings) | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
