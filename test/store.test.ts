@@ -1,7 +1,6 @@
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   loadProgress,
@@ -11,6 +10,7 @@ import {
   setPercent,
   type ProgressData,
 } from "../src/store.js";
+import { createTempDirectory } from "./helpers.js";
 
 const VALID = `{
   "title": "Structure",
@@ -78,14 +78,6 @@ test("serialize and parse are inverse operations", () => {
 
   assert.deepEqual(parseProgress(serializeProgress(data)), data);
 });
-
-async function createTempDirectory(t: TestContext): Promise<string> {
-  const directory = await mkdtemp(join(tmpdir(), "progmark-"));
-
-  t.after(() => rm(directory, { recursive: true, force: true }));
-
-  return directory;
-}
 
 test("saves progress data to a file and loads it back", async (t) => {
   const path = join(await createTempDirectory(t), "progress.json");
