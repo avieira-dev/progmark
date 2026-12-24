@@ -27,7 +27,7 @@
     },
     {
       "name": "CI with GitHub Actions",
-      "percent": 0
+      "percent": 100
     },
     {
       "name": "Help and version flags",
