@@ -1,0 +1,41 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { run } from "../src/cli.js";
+import { serializeProgress } from "../src/store.js";
+import { createTempDirectory } from "./helpers.js";
+
+const README = "<!-- PROGRESS:START roadmap -->\nold\n<!-- PROGRESS:END roadmap -->\n";
+
+const PROGRESS = serializeProgress({
+  title: "Feature",
+  entries: [{ name: "Deque", percent: 0 }],
+});
+
+test("runs the set command and reports what changed", async (t) => {
+  const directory = await createTempDirectory(t);
+  const file = join(directory, "progress.json");
+  const readme = join(directory, "README.md");
+
+  await writeFile(file, PROGRESS);
+  await writeFile(readme, README);
+
+  const message = await run(["set", "Deque", "100", "--file", file, "--readme", readme]);
+
+  assert.equal(message, `Set "Deque" to 100% in ${file} and ${readme}`);
+  assert.ok((await readFile(file, "utf8")).includes('"percent": 100'));
+  assert.ok((await readFile(readme, "utf8")).includes("█".repeat(20) + " `100%`"));
+});
+
+test("reports argument errors", async () => {
+  await assert.rejects(run(["remove", "Deque", "50"]), { message: 'Unknown command: "remove"' });
+});
+
+test("reports errors from running the command", async (t) => {
+  const file = join(await createTempDirectory(t), "missing.json");
+
+  await assert.rejects(run(["set", "Deque", "50", "--file", file]), {
+    message: `Progress file not found: ${file}`,
+  });
+});
