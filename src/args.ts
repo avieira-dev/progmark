@@ -1,15 +1,16 @@
 import { parseArgs } from "node:util";
 
-const DEFAULT_FILE = "progress.json";
-const DEFAULT_README = "README.md";
-const DEFAULT_SECTION = "roadmap";
-const DEFAULT_WIDTH = 20;
+export const DEFAULT_FILE = "progress.json";
+export const DEFAULT_README = "README.md";
+export const DEFAULT_SECTION = "roadmap";
+export const DEFAULT_WIDTH = 20;
 
-const USAGE =
-    "Usage: progmark set <name> <percent> [--file <path>] [--readme <path>] [--section <name>] [--width <number>]";
+const HINT = 'Run "progmark --help" for usage.';
 
 /** The parsed form of the `progmark set` command. */
 export interface SetCommand {
+    /** Identifies the command, so the code can tell commands apart. */
+    command: "set";
     /** Name of the entry to update. */
     name: string;
     /** New percentage. Not validated here: it may be NaN or a decimal. */
@@ -24,35 +25,62 @@ export interface SetCommand {
     width: number;
 }
 
+/** The parsed form of `progmark --help`. */
+export interface HelpCommand {
+    command: "help";
+}
+
+/** The parsed form of `progmark --version`. */
+export interface VersionCommand {
+    command: "version";
+}
+
+/** Any command the program understands. New commands are added to this union. */
+export type Command = SetCommand | HelpCommand | VersionCommand;
+
 /**
- * Parses the command line arguments of `progmark set`.
+ * Parses the command line arguments of `progmark`.
+ *
+ * `--help` and `--version` are recognized anywhere in the arguments and take
+ * precedence over everything else (help over version), so asking for help never fails.
  *
  * Numbers are only converted, not validated: text that is not a number becomes
  * `NaN`, and the rules (integer, range) are applied later, where the values are used.
+ *
+ * Usage errors are short and point to `--help` for the details.
  *
  * @param args - The arguments after the program name, for example `["set", "Deque", "100"]`.
  * @returns The command, with defaults applied to the options that were not given.
  * @throws {Error} If an option is unknown or has no value, if the command is missing or unknown,
  * or if the name or the percent is missing or there are extra arguments.
  */
-export function parseCommand(args: string[]): SetCommand {
+export function parseCommand(args: string[]): Command {
     const { values, positionals } = readArguments(args);
 
+    if (values.help) {
+        return { command: "help" };
+    }
+
+    if (values.version) {
+        return { command: "version" };
+    }
+
     if (positionals.length === 0) {
-        throw new Error(USAGE);
+        throw new Error(`Missing command. ${HINT}`);
     }
 
     if (positionals[0] !== "set") {
-        throw new Error(`Unknown command: "${positionals[0]}"`);
+        throw new Error(`Unknown command: "${positionals[0]}". ${HINT}`);
     }
 
     if (positionals.length !== 3) {
-        throw new Error(USAGE);
+        throw new Error(`Expected: progmark set <name> <percent>. ${HINT}`);
     }
 
     const [, name, percent] = positionals;
 
     return {
+        command: "set",
         name,
         percent: toNumber(percent),
         file: values.file ?? DEFAULT_FILE,
@@ -73,6 +101,8 @@ function readArguments(args: string[]) {
                 readme: { type: "string", short: "r" },
                 section: { type: "string", short: "s" },
                 width: { type: "string", short: "w" },
+                help: { type: "boolean", short: "h" },
+                version: { type: "boolean", short: "v" },
             },
         });
     } catch (error) {
