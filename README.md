@@ -14,17 +14,9 @@
 
 ---
 
-## Overview
-
-**progmark** removes the tedious part of keeping a progress table up to date. Instead of editing bars and percentages by hand, you keep the data in one JSON file and let the tool render the Markdown and rewrite only the section you marked.
-
-> [!IMPORTANT]
-> **progmark** is in early development and is not published to npm yet. The interface may change before a stable release.
-
----
-
 ## Table of Contents
 
+- [Overview](#overview)
 - [Features](#features)
 - [Installation](#installation)
 - [Usage](#usage)
@@ -33,6 +25,15 @@
 - [Roadmap](#roadmap)
 - [Author](#author)
 - [License](#license)
+
+---
+
+## Overview
+
+**progmark** removes the tedious part of keeping a progress table up to date. Instead of editing bars and percentages by hand, you keep the data in one JSON file and let the tool render the Markdown and rewrite only the section you marked.
+
+> [!IMPORTANT]
+> **progmark** is in early development and is not published to npm yet. The interface may change before a stable release.
 
 ---
 
