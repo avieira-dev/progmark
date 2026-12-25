@@ -44,6 +44,7 @@
 - **Safe README Updates** — Rewrites only the named section between markers and leaves the rest untouched
 - **Fail-Safe Writes** — Validates everything before writing, so a mistake leaves both files untouched
 - **Strict Entry Names** — Reports unknown names instead of silently creating new entries
+- **Built-in Help** — `--help` lists every command and option, and `--version` shows the installed version
 - **Zero Runtime Dependencies** — Built on Node.js built-in modules only
 - **Input Validation** — Rejects invalid percentages and bar widths
 
@@ -124,10 +125,23 @@ The progress file is updated and the table is rendered between the markers:
 | `--readme`  | `-r`  | `README.md`     | Markdown file that holds the section          |
 | `--section` | `-s`  | `roadmap`       | Name of the section that holds the table      |
 | `--width`   | `-w`  | `20`            | Bar length in characters (integer, 20 to 100) |
+| `--help`    | `-h`  | —               | Show the help and exit                        |
+| `--version` | `-v`  | —               | Show the version and exit                     |
+
+### Help and version
+
+```bash
+progmark --help
+progmark --version
+```
+
+`--help` and `--version` work anywhere in the command, so `progmark set --help` shows the help instead of running the command.
 
 ### Errors
 
-Errors are printed to stderr as `progmark: <message>` and the command exits with code `1`. Everything is validated before anything is written, so when you mistype an entry name, use an invalid percentage or point to a missing section, neither file is modified.
+Errors are printed to stderr as `progmark: <message>` and the command exits with code `1`. Mistakes in the command itself (a missing command, an unknown command, missing arguments) point to `progmark --help`.
+
+Everything is validated before anything is written, so when you mistype an entry name, use an invalid percentage or point to a missing section, neither file is modified.
 
 Entry names must match exactly, including case. To add an entry, edit the JSON file.
 
@@ -169,20 +183,24 @@ progmark/
 │   ├── cli.ts
 │   ├── commands.ts
 │   ├── files.ts
+│   ├── help.ts
 │   ├── inject.ts
 │   ├── main.ts
 │   ├── render.ts
 │   ├── store.ts
-│   └── validation.ts
+│   ├── validation.ts
+│   └── version.ts
 ├── test/
 │   ├── args.test.ts
 │   ├── cli.test.ts
 │   ├── commands.test.ts
+│   ├── help.test.ts
 │   ├── helpers.ts
 │   ├── inject.test.ts
 │   ├── main.test.ts
 │   ├── render.test.ts
-│   └── store.test.ts
+│   ├── store.test.ts
+│   └── version.test.ts
 ├── .gitignore
 ├── LICENSE
 ├── package.json
