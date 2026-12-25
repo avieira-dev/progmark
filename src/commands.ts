@@ -1,20 +1,10 @@
-import type { SetCommand } from "./args.js";
+import type { SetCommand, TableOptions } from "./args.js";
 import { injectSection } from "./inject.js";
 import { renderTable } from "./render.js";
-import { loadProgress, saveProgress, setPercent } from "./store.js";
+import { loadProgress, saveProgress, setPercent, type ProgressData } from "./store.js";
 
 /**
  * Runs `progmark set`: updates one entry and refreshes the table in the README.
- *
- * The operations are ordered so that every error a user can cause (a wrong path,
- * an unknown name, an invalid percent or width, a missing section) happens before
- * anything is written. The README is written first, and only after its markers
- * were checked; the progress file is written last. In those cases both files are
- * left untouched.
- *
- * If saving the progress file fails after the README was written (a disk or
- * permission problem), the README stays one step ahead of the file. Running the
- * same command again fixes it, because the command is idempotent.
  *
  * @param command - The parsed command.
  * @throws {Error} If the progress file or the README does not exist, if the file
@@ -22,10 +12,32 @@ import { loadProgress, saveProgress, setPercent } from "./store.js";
  * is invalid, or if the section markers are missing or duplicated.
  */
 export async function runSet(command: SetCommand): Promise<void> {
-    const progress = await loadProgress(command.file);
-    const updated = setPercent(progress, command.name, command.percent);
-    const table = renderTable(updated.entries, updated.title, command.width);
+    await updateProgress(command, (progress) => setPercent(progress, command.name, command.percent));
+}
 
-    await injectSection(command.readme, command.section, table);
-    await saveProgress(command.file, updated);
+/**
+ * Loads the progress file, applies a change, and writes the result to the
+ * progress file and to the table in the README.
+ *
+ * The operations are ordered so that every error a user can cause (a wrong path,
+ * an unknown name, an invalid percent or width, a missing section) happens before
+ * anything is written. The README is written first, and only after its markers
+ * were checked; the progress file is written last. In those cases both files were
+ * left untouched.
+ *
+ * If saving the progress file fails after the README was written (a disk or
+ * permission problem), the README stays one step ahead of the file. Running the
+ * same command again fixes it, because the commands are idempotent.
+ *
+ * @param options - Where the files are and how the table is rendered.
+ * @param change - Computes the new data from the current data. It must not modify
+ * its argument, and it may throw to reject the change.
+ */
+async function updateProgress (options: TableOptions, change: (progress: ProgressData) => ProgressData,): Promise<void> {
+    const progress = await loadProgress(options.file);
+    const updated = change(progress);
+    const table = renderTable(updated.entries, updated.title, options.width);
+
+    await injectSection(options.readme, options.section, table);
+    await saveProgress(options.file, updated);
 }

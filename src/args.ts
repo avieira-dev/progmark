@@ -7,14 +7,8 @@ export const DEFAULT_WIDTH = 20;
 
 const HINT = 'Run "progmark --help" for usage.';
 
-/** The parsed form of the `progmark set` command. */
-export interface SetCommand {
-    /** Identifies the command, so the code can tell commands apart. */
-    command: "set";
-    /** Name of the entry to update. */
-    name: string;
-    /** New percentage. Not validated here: it may be NaN or a decimal. */
-    percent: number;
+/** The options shared by every command that changes the progress file and the table. */
+export interface TableOptions {
     /** Path of the progress file. */
     file: string;
     /** Path of the README to update. */
@@ -23,6 +17,16 @@ export interface SetCommand {
     section: string;
     /** Progress bar width. Not validated here: it may be NaN or out of range. */
     width: number;
+}
+
+/** The parsed form of the `progmark set` command. */
+export interface SetCommand extends TableOptions {
+    /** Identifies the command, so the code can tell commands apart. */
+    command: "set";
+    /** Name of the entry to update. */
+    name: string;
+    /** New percentage. Not validated here: it may be NaN or a decimal. */
+    percent: number;
 }
 
 /** The parsed form of `progmark --help`. */
