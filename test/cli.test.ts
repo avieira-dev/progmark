@@ -39,7 +39,9 @@ test("returns the version", async () => {
 });
 
 test("reports argument errors", async () => {
-  await assert.rejects(run(["remove", "Deque", "50"]), { message: 'Unknown command: "remove"' });
+  await assert.rejects(run(["remove", "Deque", "50"]), {
+    message: 'Unknown command: "remove". Run "progmark --help" for usage.',
+  });
 });
 
 test("reports errors from running the command", async (t) => {

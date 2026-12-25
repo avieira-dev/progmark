@@ -33,7 +33,7 @@ test("prints errors to stderr and exits with code 1", async () => {
   await assert.rejects(execFileAsync(process.execPath, [MAIN, "remove", "Deque", "50"]), {
     code: 1,
     stdout: "",
-    stderr: 'progmark: Unknown command: "remove"\n',
+    stderr: 'progmark: Unknown command: "remove". Run "progmark --help" for usage.\n',
   });
 });
 
