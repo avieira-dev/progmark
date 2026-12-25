@@ -1,7 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import { readTextFile } from "./files.js";
 import type { ProgressEntry } from "./render.js";
-import { verifyPercent } from "./validation.js";
+import { verifyName, verifyPercent } from "./validation.js";
 
 /** The contents of a progress file. */
 export interface ProgressData {
@@ -105,6 +105,45 @@ export function setPercent(data: ProgressData, name: string, percent: number): P
     return {
         ...data,
         entries: data.entries.map((entry) => (entry.name === name ? { ...entry, percent } : entry)),
+    };
+}
+
+/**
+ * Returns a copy of the data with a new entry added at the end.
+ *
+ * The original data is not modified. The name and the percent are validated
+ * first, in that order, and only then is the existing data consulted. Names are
+ * compared exactly (case-sensitive), as in {@link setPercent}, so the tool never
+ * guesses that two different names mean the same entry.
+ *
+ * @param data - The current progress data.
+ * @param name - Name of the new entry.
+ * @param percent - Starting completion percentage, an integer from 0 to 100.
+ * @returns New data with the entry added at the end and everything else unchanged.
+ * @throws {Error} If the name is empty, has surrounding whitespace or contains a line break or `|`;
+ * if `percent` is not a number, is not an integer, or is out of range;
+ * or if an entry with the same name already exists.
+ */
+export function addEntry(data: ProgressData, name: string, percent: number): ProgressData {
+    const [validName, nameError] = verifyName(name);
+
+    if (!validName) {
+        throw new Error(nameError);
+    }
+
+    const [validPercent, percentError] = verifyPercent(percent);
+
+    if (!validPercent) {
+        throw new Error(percentError);
+    }
+
+    if (data.entries.some((entry) => entry.name === name)) {
+        throw new Error(`Entry already exists: "${name}"`);
+    }
+
+    return {
+        ...data,
+        entries: [...data.entries, { name, percent }],
     };
 }
 
