@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
+  addEntry,
   loadProgress,
   parseProgress,
   saveProgress,
@@ -155,4 +156,51 @@ test("rejects an invalid percent", () => {
 
 test("validates the percent before looking for the name", () => {
   assert.throws(() => setPercent(sampleData(), "Missing", 101), { message: "Percent must be between 0 and 100" });
+});
+
+test("adds an entry at the end", () => {
+  assert.deepEqual(addEntry(sampleData(), "Hash Tables", 25), {
+    title: "Structure",
+    entries: [
+      { name: "Deque", percent: 100 },
+      { name: "Heaps", percent: 0 },
+      { name: "Hash Tables", percent: 25 },
+    ],
+  });
+});
+
+test("does not modify the original data when adding", () => {
+  const data = sampleData();
+
+  addEntry(data, "Hash Tables", 25);
+
+  assert.deepEqual(data, sampleData());
+});
+
+test("rejects a name that already exists", () => {
+  assert.throws(() => addEntry(sampleData(), "Deque", 50), { message: 'Entry already exists: "Deque"' });
+});
+
+test("compares names exactly when looking for duplicates", () => {
+  const added = addEntry(sampleData(), "deque", 0);
+
+  assert.equal(added.entries.length, 3);
+  assert.equal(added.entries[2]?.name, "deque");
+});
+
+test("rejects an invalid name when adding", () => {
+  assert.throws(() => addEntry(sampleData(), "", 0), { message: "Entry name cannot be empty" });
+  assert.throws(() => addEntry(sampleData(), "A | B", 0), {
+    message: 'Entry name cannot contain line breaks or "|"',
+  });
+});
+
+test("rejects an invalid percent when adding", () => {
+  assert.throws(() => addEntry(sampleData(), "Hash Tables", 101), { message: "Percent must be between 0 and 100" });
+  assert.throws(() => addEntry(sampleData(), "Hash Tables", 33.5), { message: "Percent must be an integer" });
+});
+
+test("validates the name and the percent before looking for duplicates", () => {
+  assert.throws(() => addEntry(sampleData(), "", 101), { message: "Entry name cannot be empty" });
+  assert.throws(() => addEntry(sampleData(), "Deque", 101), { message: "Percent must be between 0 and 100" });
 });
