@@ -4,6 +4,7 @@ export const DEFAULT_FILE = "progress.json";
 export const DEFAULT_README = "README.md";
 export const DEFAULT_SECTION = "roadmap";
 export const DEFAULT_WIDTH = 20;
+export const DEFAULT_ADD_PERCENT = 0;
 
 const HINT = 'Run "progmark --help" for usage.';
 
@@ -50,7 +51,7 @@ export interface VersionCommand {
 }
 
 /** Any command the program understands. New commands are added to this union. */
-export type Command = SetCommand | HelpCommand | VersionCommand;
+export type Command = SetCommand | AddCommand | HelpCommand | VersionCommand;
 
 /**
  * Parses the command line arguments of `progmark`.
@@ -60,13 +61,15 @@ export type Command = SetCommand | HelpCommand | VersionCommand;
  *
  * Numbers are only converted, not validated: text that is not a number becomes
  * `NaN`, and the rules (integer, range) are applied later, where the values are used.
+ * The percent of `add` is optional and defaults to 0, but a percent that is given
+ * and empty is `NaN`, not the default.
  *
  * Usage errors are short and point to `--help` for the details.
  *
  * @param args - The arguments after the program name, for example `["set", "Deque", "100"]`.
  * @returns The command, with defaults applied to the options that were not given.
  * @throws {Error} If an option is unknown or has no value, if the command is missing or unknown,
- * or if the name or the percent is missing or there are extra arguments.
+ * or if the arguments of the command are missing or there are extra ones.
  */
 export function parseCommand(args: string[]): Command {
     const { values, positionals } = readArguments(args);
@@ -83,25 +86,42 @@ export function parseCommand(args: string[]): Command {
         throw new Error(`Missing command. ${HINT}`);
     }
 
-    if (positionals[0] !== "set") {
-        throw new Error(`Unknown command: "${positionals[0]}". ${HINT}`);
-    }
+    const [command, ...operands] = positionals;
 
-    if (positionals.length !== 3) {
-        throw new Error(`Expected: progmark set <name> <percent>. ${HINT}`);
-    }
-
-    const [, name, percent] = positionals;
-
-    return {
-        command: "set",
-        name,
-        percent: toNumber(percent),
+    const options: TableOptions = {
         file: values.file ?? DEFAULT_FILE,
         readme: values.readme ?? DEFAULT_README,
         section: values.section ?? DEFAULT_SECTION,
         width: values.width === undefined ? DEFAULT_WIDTH : toNumber(values.width),
     };
+
+    switch (command) {
+        case "set": {
+            if (operands.length !== 2) {
+                throw new Error(`Expected: progmark set <name> <percent>. ${HINT}`);
+            }
+
+            const [name, percent] = operands;
+
+            return { command: "set", name, percent: toNumber(percent), ...options };
+        }
+        case "add": {
+            if (operands.length < 1 || operands.length > 2) {
+                throw new Error(`Expected: progmark add <name> [percent]. ${HINT}`);
+            }
+
+            const [name, percent] = operands;
+
+            return {
+                command: "add",
+                name,
+                percent: percent === undefined ? DEFAULT_ADD_PERCENT : toNumber(percent),
+                ...options,
+            };
+        }
+        default:
+            throw new Error(`Unknown command: "${command}". ${HINT}`);
+    }
 }
 
 /** Reads the arguments with Node's parser, replacing its errors with a clearer prefix. */
