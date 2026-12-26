@@ -35,7 +35,7 @@
     },
     {
       "name": "Command to add entries",
-      "percent": 0
+      "percent": 100
     },
     {
       "name": "Hardening (duplicates, atomic writes, line endings)",
