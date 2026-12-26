@@ -29,6 +29,16 @@ export interface SetCommand extends TableOptions {
     percent: number;
 }
 
+/** The parsed form of the `progmark add` command. */
+export interface AddCommand extends TableOptions {
+    /** Identifies the command, so the code can tell commands apart. */
+    command: "add";
+    /** Name of the new entry. Not validated here. */
+    name: string;
+    /** Starting percentage. Not validated here: it may be NaN or a decimal. */
+    percent: number;
+}
+
 /** The parsed form of `progmark --help`. */
 export interface HelpCommand {
     command: "help";
