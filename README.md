@@ -44,10 +44,11 @@
 - **Aligned Tables** — Computes column widths so the Markdown table stays clean in raw form
 - **Safe README Updates** — Rewrites only the named section between markers and leaves the rest untouched
 - **Fail-Safe Writes** — Validates everything before writing, so a mistake leaves both files untouched
-- **Strict Entry Names** — Reports unknown names instead of silently creating new entries
+- **Add and Update Entries** — `add` appends a new entry and `set` changes an existing one
+- **Strict Entry Names** — `set` reports unknown names and `add` reports duplicates, so a typo never creates or overwrites an entry silently
 - **Built-in Help** — `--help` lists every command and option, and `--version` shows the installed version
 - **Zero Runtime Dependencies** — Built on Node.js built-in modules only
-- **Input Validation** — Rejects invalid percentages and bar widths
+- **Input Validation** — Rejects invalid percentages, bar widths and entry names
 
 ---
 
@@ -79,20 +80,14 @@ Once linked, `progmark` is available from any directory.
 
 ### 1. Create the progress file
 
-Create a `progress.json` next to your README:
+Create a `progress.json` next to your README, with the title of the first column and an empty list of entries:
 
 ```json
 {
   "title": "Feature",
-  "entries": [
-    { "name": "Parser", "percent": 100 },
-    { "name": "Renderer", "percent": 40 }
-  ]
+  "entries": []
 }
 ```
-
-- `title` is the header of the first column.
-- `percent` is an integer from 0 to 100.
 
 ### 2. Mark the section
 
@@ -103,13 +98,15 @@ Mark the section of your README that `progmark` should manage. Each section has 
 <!-- PROGRESS:END my-table -->
 ```
 
-### 3. Update an entry
+### 3. Add and update entries
 
 ```bash
+progmark add "Parser" 100 --section my-table
+progmark add "Renderer" 40 --section my-table
 progmark set "Renderer" 65 --section my-table
 ```
 
-The progress file is updated and the table is rendered between the markers:
+Each command updates the progress file and renders the table between the markers:
 
 ```markdown
 | Feature  | Status                      |
@@ -118,7 +115,16 @@ The progress file is updated and the table is rendered between the markers:
 | Renderer | █████████████░░░░░░░ `65%`  |
 ```
 
+### Commands
+
+| Command                         | Description                                                  |
+|---------------------------------|--------------------------------------------------------------|
+| `progmark set <name> <percent>` | Updates the percentage of an existing entry                  |
+| `progmark add <name> [percent]` | Adds a new entry at the end of the table (percent defaults to 0) |
+
 ### Options
+
+These options work with both commands:
 
 | Option      | Short | Default         | Description                                   |
 |-------------|-------|-----------------|-----------------------------------------------|
@@ -144,7 +150,7 @@ Errors are printed to stderr as `progmark: <message>` and the command exits with
 
 Everything is validated before anything is written, so when you mistype an entry name, use an invalid percentage or point to a missing section, neither file is modified.
 
-Entry names must match exactly, including case. To add an entry, edit the JSON file.
+Entry names must match exactly, including case. `set` reports a name that does not exist and `add` reports one that already does, so a typo never creates or overwrites an entry silently. A name cannot be empty, cannot start or end with whitespace, and cannot contain a line break or the `|` character, which would break the table.
 
 ---
 
@@ -201,6 +207,7 @@ progmark/
 │   ├── main.test.ts
 │   ├── render.test.ts
 │   ├── store.test.ts
+│   ├── validation.test.ts
 │   └── version.test.ts
 ├── .gitignore
 ├── LICENSE
