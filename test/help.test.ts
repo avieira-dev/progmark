@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_FILE, DEFAULT_README, DEFAULT_SECTION, DEFAULT_WIDTH } from "../src/args.js";
+import {
+  DEFAULT_ADD_PERCENT,
+  DEFAULT_FILE,
+  DEFAULT_README,
+  DEFAULT_SECTION,
+  DEFAULT_WIDTH,
+} from "../src/args.js";
 import { helpText } from "../src/help.js";
 
 test("starts with the program name and a description", () => {
@@ -11,8 +17,16 @@ test("shows how to run each command", () => {
   const text = helpText();
 
   assert.ok(text.includes("progmark set <name> <percent>"));
+  assert.ok(text.includes("progmark add <name> [percent]"));
   assert.ok(text.includes("progmark --help"));
   assert.ok(text.includes("progmark --version"));
+});
+
+test("describes each command", () => {
+  const text = helpText();
+
+  assert.ok(text.includes("Update the percentage of an existing entry"));
+  assert.ok(text.includes(`Add a new entry (percent defaults to ${DEFAULT_ADD_PERCENT})`));
 });
 
 test("documents every option in long and short form", () => {
@@ -30,6 +44,13 @@ test("shows the default values used by the parser", () => {
   for (const value of [DEFAULT_FILE, DEFAULT_README, DEFAULT_SECTION, String(DEFAULT_WIDTH)]) {
     assert.ok(text.includes(`(default: ${value})`), `missing default ${value}`);
   }
+});
+
+test("shows an example of each command", () => {
+  const text = helpText();
+
+  assert.ok(text.includes('progmark add "Binary Search Trees"'));
+  assert.ok(text.includes('progmark set "Binary Search Trees" 35'));
 });
 
 test("ends with the author credits", () => {

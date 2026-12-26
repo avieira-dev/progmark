@@ -1,5 +1,5 @@
 import { parseCommand } from "./args.js";
-import { runSet } from "./commands.js";
+import { runAdd, runSet } from "./commands.js";
 import { helpText } from "./help.js";
 import { readVersion } from "./version.js";
 
@@ -12,7 +12,7 @@ import { readVersion } from "./version.js";
  *
  * @param args - The arguments after the program name, for example `["set", "Deque", "100"]`.
  * @returns The text to print: the help, the version, or a message describing what changed.
- * @throws {Error} If the arguments are invalid, or for any reason listed in {@link runSet}.
+ * @throws {Error} If the arguments are invalid, or for any reason listed in {@link runSet} and {@link runAdd}.
  */
 export async function run(args: string[]): Promise<string> {
     const command = parseCommand(args);
@@ -26,5 +26,9 @@ export async function run(args: string[]): Promise<string> {
             await runSet(command);
 
             return `Set "${command.name}" to ${command.percent}% in ${command.file} and ${command.readme}`;
+        case "add":
+            await runAdd(command);
+
+            return `Added "${command.name}" at ${command.percent}% in ${command.file} and ${command.readme}`;
     }
 }
