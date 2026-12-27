@@ -15,6 +15,11 @@ const NAME_PATTERN = /^[\w-]+$/;
  * given name are considered, so markers with other names (such as examples
  * in documentation) are ignored.
  *
+ * The new section uses the line ending of the document, read from what follows
+ * the start marker: CRLF when the marker is followed by CRLF, and LF otherwise.
+ * Line breaks inside the new content are converted to match, so a document never
+ * ends up with mixed line endings in the section.
+ *
  * @param markdown - The full text of the document.
  * @param name - Name of the section: letters, numbers, hyphens and underscores.
  * @param content - New content of the section, which may span several lines.
@@ -47,7 +52,10 @@ export function replaceSection(markdown: string, name: string, content: string):
         throw new Error(`End marker not found for section "${name}"`);
     }
 
-    return markdown.slice(0, contentStart) + "\n" + content + "\n" + markdown.slice(endIndex);
+    const lineEnding = markdown.startsWith("\r\n", contentStart) ? "\r\n" : "\n";
+    const body = content.split(/\r?\n/).join(lineEnding);
+
+    return markdown.slice(0, contentStart) + lineEnding + body + lineEnding + markdown.slice(endIndex);
 }
 
 /**
