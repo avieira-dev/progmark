@@ -237,7 +237,7 @@ progmark/
 | CI with GitHub Actions                              | ████████████████████ `100%` |
 | Help and version flags                              | ████████████████████ `100%` |
 | Command to add entries                              | ████████████████████ `100%` |
-| Hardening (duplicates, atomic writes, line endings) | ███████░░░░░░░░░░░░░ `33%`  |
+| Hardening (duplicates, atomic writes, line endings) | █████████████░░░░░░░ `66%`  |
 | Release v1.0.0                                      | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
 <!-- PROGRESS:END roadmap -->
 
