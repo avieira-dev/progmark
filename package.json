@@ -7,6 +7,10 @@
     "progmark": "dist/src/main.js"
   },
   "license": "MIT",
+  "private": "true",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "tsc",
     "test": "npm run build && node --test \"dist/test/*.test.js\""
