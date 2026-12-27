@@ -1,5 +1,4 @@
-import { writeFile } from "node:fs/promises";
-import { readTextFile } from "./files.js";
+import { readTextFile, writeTextFile } from "./files.js";
 import type { ProgressEntry } from "./render.js";
 import { verifyName, verifyPercent } from "./validation.js";
 
@@ -82,11 +81,14 @@ export async function loadProgress(path: string): Promise<ProgressData> {
 /**
  * Writes progress data to a file, replacing its previous contents.
  *
+ * The file is replaced atomically (see {@link writeTextFile}), so a failure in the
+ * middle never leaves it half-written: it keeps either the old contents or the new ones.
+ *
  * @param path - Location of the file.
  * @param data - The title and the entries to write.
  */
 export async function saveProgress(path: string, data: ProgressData): Promise<void> {
-    await writeFile(path, serializeProgress(data), "utf8");
+    await writeTextFile(path, serializeProgress(data));
 }
 
 /**

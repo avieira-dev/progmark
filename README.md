@@ -43,7 +43,7 @@
 - **Progress Bar Rendering** — Generates `█░` bars of a fixed width from a percentage
 - **Aligned Tables** — Computes column widths so the Markdown table stays clean in raw form
 - **Safe README Updates** — Rewrites only the named section between markers and leaves the rest untouched
-- **Fail-Safe Writes** — Validates everything before writing, so a mistake leaves both files untouched
+- **Fail-Safe Writes** — Validates everything before writing, and writes each file through a temporary file, so a mistake or an interruption never leaves a half-written file
 - **Add and Update Entries** — `add` appends a new entry and `set` changes an existing one
 - **Strict Entry Names** — `set` reports unknown names and `add` reports duplicates, so a typo never creates or overwrites an entry silently
 - **Built-in Help** — `--help` lists every command and option, and `--version` shows the installed version
@@ -203,6 +203,7 @@ progmark/
 │   ├── args.test.ts
 │   ├── cli.test.ts
 │   ├── commands.test.ts
+│   ├── files.test.ts
 │   ├── help.test.ts
 │   ├── helpers.ts
 │   ├── inject.test.ts
@@ -236,7 +237,7 @@ progmark/
 | CI with GitHub Actions                              | ████████████████████ `100%` |
 | Help and version flags                              | ████████████████████ `100%` |
 | Command to add entries                              | ████████████████████ `100%` |
-| Hardening (duplicates, atomic writes, line endings) | ███████░░░░░░░░░░░░░ `33%`  |
+| Hardening (duplicates, atomic writes, line endings) | █████████████░░░░░░░ `66%`  |
 | Release v1.0.0                                      | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
 <!-- PROGRESS:END roadmap -->
 
