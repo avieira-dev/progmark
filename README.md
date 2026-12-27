@@ -203,6 +203,7 @@ progmark/
 │   ├── args.test.ts
 │   ├── cli.test.ts
 │   ├── commands.test.ts
+│   ├── files.test.ts
 │   ├── help.test.ts
 │   ├── helpers.ts
 │   ├── inject.test.ts
