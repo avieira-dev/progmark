@@ -168,3 +168,59 @@ test("reports a missing markdown file with its path", async (t) => {
     message: `Markdown file not found: ${path}`,
   });
 });
+
+test("uses CRLF when the document uses CRLF", () => {
+  const readme = "# Title\r\n\r\n<!-- PROGRESS:START roadmap -->\r\nold\r\n<!-- PROGRESS:END roadmap -->\r\n\r\nFooter\r\n";
+
+  assert.equal(
+    replaceSection(readme, "roadmap", "line 1\nline 2"),
+    "# Title\r\n\r\n<!-- PROGRESS:START roadmap -->\r\nline 1\r\nline 2\r\n<!-- PROGRESS:END roadmap -->\r\n\r\nFooter\r\n",
+  );
+});
+
+test("does not double the carriage returns of content that already uses CRLF", () => {
+  const readme = "<!-- PROGRESS:START roadmap -->\r\nold\r\n<!-- PROGRESS:END roadmap -->";
+
+  assert.equal(
+    replaceSection(readme, "roadmap", "a\r\nb"),
+    "<!-- PROGRESS:START roadmap -->\r\na\r\nb\r\n<!-- PROGRESS:END roadmap -->",
+  );
+});
+
+test("keeps LF when the document uses LF, even if the content has CRLF", () => {
+  const readme = "<!-- PROGRESS:START roadmap -->\nold\n<!-- PROGRESS:END roadmap -->";
+
+  assert.equal(
+    replaceSection(readme, "roadmap", "a\r\nb"),
+    "<!-- PROGRESS:START roadmap -->\na\nb\n<!-- PROGRESS:END roadmap -->",
+  );
+});
+
+test("follows the line ending of the start marker in a mixed document", () => {
+  const readme = "intro\r\n<!-- PROGRESS:START roadmap -->\nold\n<!-- PROGRESS:END roadmap -->\r\n";
+
+  assert.equal(
+    replaceSection(readme, "roadmap", "new"),
+    "intro\r\n<!-- PROGRESS:START roadmap -->\nnew\n<!-- PROGRESS:END roadmap -->\r\n",
+  );
+});
+
+test("is idempotent with CRLF", () => {
+  const readme = "<!-- PROGRESS:START roadmap -->\r\nold\r\n<!-- PROGRESS:END roadmap -->\r\n";
+  const once = replaceSection(readme, "roadmap", "a\nb");
+
+  assert.equal(replaceSection(once, "roadmap", "a\nb"), once);
+});
+
+test("keeps a CRLF file consistent on disk", async (t) => {
+  const path = join(await createTempDirectory(t), "README.md");
+
+  await writeFile(path, "# Title\r\n\r\n<!-- PROGRESS:START roadmap -->\r\nold\r\n<!-- PROGRESS:END roadmap -->\r\n");
+
+  await injectSection(path, "roadmap", "a\nb");
+
+  const text = await readFile(path, "utf8");
+
+  assert.ok(text.includes("\r\n"));
+  assert.equal(/(?<!\r)\n/.test(text), false);
+});

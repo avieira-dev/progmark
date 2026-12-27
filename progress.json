@@ -39,7 +39,7 @@
     },
     {
       "name": "Hardening (duplicates, atomic writes, line endings)",
-      "percent": 66
+      "percent": 100
     },
     {
       "name": "Release v1.0.0",
