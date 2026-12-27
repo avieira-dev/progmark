@@ -204,3 +204,30 @@ test("validates the name and the percent before looking for duplicates", () => {
   assert.throws(() => addEntry(sampleData(), "", 101), { message: "Entry name cannot be empty" });
   assert.throws(() => addEntry(sampleData(), "Deque", 101), { message: "Percent must be between 0 and 100" });
 });
+
+const DUPLICATED = (names: string[]) =>
+  JSON.stringify({ title: "Feature", entries: names.map((name) => ({ name, percent: 0 })) });
+
+test("rejects a file with duplicate entry names", () => {
+  assert.throws(() => parseProgress(DUPLICATED(["Deque", "Heaps", "Deque"])), {
+    message: 'Duplicate entry name: "Deque"',
+  });
+});
+
+test("reports the first name that repeats in file order", () => {
+  assert.throws(() => parseProgress(DUPLICATED(["A", "B", "B", "A"])), {
+    message: 'Duplicate entry name: "B"',
+  });
+});
+
+test("compares names exactly when looking for duplicates in a file", () => {
+  assert.equal(parseProgress(DUPLICATED(["Deque", "deque", "Deque "])).entries.length, 3);
+});
+
+test("reports a wrong entry shape before looking for duplicates", () => {
+  const text = '{"title": "Feature", "entries": [{"name": "Deque"}, {"name": "Deque"}]}';
+
+  assert.throws(() => parseProgress(text), {
+    message: "Each entry must have a name (string) and a percent (number)",
+  });
+});

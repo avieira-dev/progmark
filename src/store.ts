@@ -12,12 +12,17 @@ export interface ProgressData {
 /**
  * Parses the text of a progress file and validates its shape.
  *
- * Only the format is checked here (types of each field). Whether a
- * percentage is within range is validated later, when it is rendered or changed.
+ * Only the format is checked here (types of each field, and that no two entries
+ * share a name). Whether a percentage is within range is validated later, when it
+ * is rendered or changed.
+ *
+ * Two entries with the same name are rejected, because a command could not tell
+ * which one it should change. Names are compared exactly, as in {@link setPercent}.
  *
  * @param text - The raw contents of the file.
  * @returns The title and the entries, in file order.
- * @throws {Error} If the text is not valid JSON, or does not match the progress file format.
+ * @throws {Error} If the text is not valid JSON, does not match the progress file format,
+ * or has two entries with the same name. The first name that repeats, in file order, is reported.
  */
 export function parseProgress(text: string): ProgressData {
     const parsed = parseJson(text);
@@ -36,6 +41,12 @@ export function parseProgress(text: string): ProgressData {
 
     if (!parsed.entries.every(isProgressEntry)) {
         throw new Error("Each entry must have a name (string) and a percent (number)");
+    }
+
+    const repeated = findRepeatedName(parsed.entries);
+
+    if (repeated !== undefined) {
+        throw new Error(`Duplicate entry name: "${repeated}"`);
     }
 
     return { title: parsed.title, entries: parsed.entries };
@@ -145,6 +156,26 @@ export function addEntry(data: ProgressData, name: string, percent: number): Pro
         ...data,
         entries: [...data.entries, { name, percent }],
     };
+}
+
+/**
+ * Finds the first entry whose name was already used by an earlier entry.
+ *
+ * @param entries - The entries, in file order.
+ * @returns The repeated name, or `undefined` when all names are different.
+ */
+function findRepeatedName(entries: ProgressEntry[]): string | undefined {
+    const seen = new Set<string>();
+
+    for (const entry of entries) {
+        if (seen.has(entry.name)) {
+            return entry.name;
+        }
+
+        seen.add(entry.name);
+    }
+
+    return undefined;
 }
 
 /**

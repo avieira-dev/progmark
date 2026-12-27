@@ -152,6 +152,8 @@ Everything is validated before anything is written, so when you mistype an entry
 
 Entry names must match exactly, including case. `set` reports a name that does not exist and `add` reports one that already does, so a typo never creates or overwrites an entry silently. A name cannot be empty, cannot start or end with whitespace, and cannot contain a line break or the `|` character, which would break the table.
 
+A progress file with two entries of the same name is rejected, because it would be unclear which one a command should change.
+
 ---
 
 ## Development
@@ -234,7 +236,7 @@ progmark/
 | CI with GitHub Actions                              | ████████████████████ `100%` |
 | Help and version flags                              | ████████████████████ `100%` |
 | Command to add entries                              | ████████████████████ `100%` |
-| Hardening (duplicates, atomic writes, line endings) | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
+| Hardening (duplicates, atomic writes, line endings) | ███████░░░░░░░░░░░░░ `33%`  |
 | Release v1.0.0                                      | ░░░░░░░░░░░░░░░░░░░░ `0%`   |
 <!-- PROGRESS:END roadmap -->
 
