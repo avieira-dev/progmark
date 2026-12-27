@@ -43,6 +43,7 @@
 - **Progress Bar Rendering** — Generates `█░` bars of a fixed width from a percentage
 - **Aligned Tables** — Computes column widths so the Markdown table stays clean in raw form
 - **Safe README Updates** — Rewrites only the named section between markers and leaves the rest untouched
+- **Line Ending Aware** — Keeps the line endings of your README (LF or CRLF) inside the section it rewrites
 - **Fail-Safe Writes** — Validates everything before writing, and writes each file through a temporary file, so a mistake or an interruption never leaves a half-written file
 - **Add and Update Entries** — `add` appends a new entry and `set` changes an existing one
 - **Strict Entry Names** — `set` reports unknown names and `add` reports duplicates, so a typo never creates or overwrites an entry silently
