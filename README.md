@@ -2,8 +2,8 @@
     <h1>progmark</h1>
     <p>A zero-dependency Node.js CLI that generates and updates progress bar tables in your README from a single JSON file.</p>
     <p>
-        <img src="https://img.shields.io/badge/version-v0.1.0-4c1?style=flat-square"/>
-        <img src="https://img.shields.io/badge/status-in%20development-e36209?style=flat-square"/>
+        <img src="https://img.shields.io/badge/version-v1.0.0-4c1?style=flat-square"/>
+        <img src="https://img.shields.io/badge/status-stable-2ea44f?style=flat-square"/>
         <img src="https://img.shields.io/badge/language-TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white"/>
         <img src="https://img.shields.io/badge/runtime-Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white"/>
         <img src="https://img.shields.io/badge/license-MIT-6e7781?style=flat-square"/>
@@ -31,9 +31,6 @@
 ## Overview
 
 **progmark** removes the tedious part of keeping a progress table up to date. Instead of editing bars and percentages by hand, you keep the data in one JSON file and let the tool render the Markdown and rewrite only the section you marked.
-
-> [!IMPORTANT]
-> **progmark** is in early development and is not published to npm yet. The interface may change before a stable release.
 
 ---
 
