@@ -1,6 +1,6 @@
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
-import { readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { AddCommand, SetCommand } from "../src/args.js";
 import { runAdd, runSet } from "../src/commands.js";
@@ -201,4 +201,13 @@ test("adding reports a missing progress file and leaves the README untouched", a
   });
 
   assert.equal(await readFile(project.readme, "utf8"), README);
+});
+
+test("leaves no temporary files in the project directory", async (t) => {
+  const project = await createProject(t);
+
+  await runSet(commandFor(project));
+  await runAdd(addCommandFor(project));
+
+  assert.deepEqual((await readdir(project.directory)).sort(), ["README.md", "progress.json"]);
 });
