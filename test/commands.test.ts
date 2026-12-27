@@ -211,3 +211,15 @@ test("leaves no temporary files in the project directory", async (t) => {
 
   assert.deepEqual((await readdir(project.directory)).sort(), ["README.md", "progress.json"]);
 });
+
+test("keeps the line endings of a CRLF README", async (t) => {
+  const project = await createProject(t);
+
+  await writeFile(project.readme, README.replaceAll("\n", "\r\n"));
+  await runSet(commandFor(project));
+
+  const text = await readFile(project.readme, "utf8");
+
+  assert.ok(text.includes("\r\n"));
+  assert.equal(/(?<!\r)\n/.test(text), false);
+});
